@@ -9,7 +9,7 @@
       "witness": true,
       "live": true,
       "house": false,
-      "claims": null
+      "claims": 1
     },
     "note": "config to seven files, witness 62/62"
   },
@@ -23,7 +23,7 @@
       "witness": true,
       "live": true,
       "house": false,
-      "claims": null
+      "claims": 0.8571428571428571
     },
     "note": "the mutation gate — the trust rail's root"
   },
@@ -37,7 +37,7 @@
       "witness": true,
       "live": true,
       "house": false,
-      "claims": null
+      "claims": 1
     },
     "note": "own an SLM + a re-runnable receipt"
   },
@@ -51,7 +51,7 @@
       "witness": true,
       "live": true,
       "house": false,
-      "claims": null
+      "claims": 0.8
     },
     "note": "witness the wire from where the chip can't reach"
   },

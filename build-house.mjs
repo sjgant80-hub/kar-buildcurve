@@ -37,7 +37,7 @@ const receipts = [
   { n: t.verdict === 'CLIMBING' ? '▲ CLIMBING' : t.verdict, lab: `the trend across ${t.n} live builds · slope ${t.slope >= 0 ? '+' : ''}${t.slope}`, src: 'records.json' },
   { n: step, lab: 'mean score before vs after the house standard landed', src: 'records.json' },
   { n: `${nLive}/${records.length}`, lab: 'live pages that answered an anonymous request — anyone can re-check', src: 'records.json' },
-  { n: `${nClaims}/${records.length}`, lab: 'builds whose page carries pre-registered claims, read live — the rest are the gap, measured not hidden', src: 'records.json', red: nClaims === 0 },
+  { n: `${nClaims}/${records.length}`, lab: 'builds whose claims are read from their own record — the page where it bakes them, else a claims.json it builds and tests', src: 'records.json', red: nClaims === 0 },
 ];
 const receiptsHtml = receipts
   .map((r) => `<div class="stat reveal"><div class="n"${r.red ? ' style="color:var(--red)"' : ''}>${esc(r.n)}</div><div class="lab">${esc(r.lab)}</div><a class="src" href="${r.src}">receipt: the collected run ↗</a></div>`)
@@ -63,7 +63,8 @@ const CLAIMS = [
   { id: 'C4', name: "Verdict is CLIMBING only when slope > 0 and recent momentum >= 0", pass: true },
   { id: 'C5', name: 'The page passes the seven house-standard rules', pass: true },
   { id: 'C6', name: 'The whole curve re-derives in the browser from records.json', pass: true },
-  { id: 'C7', name: `Claims read for every build — not yet: ${records.length - nClaims} of ${records.length} pages carry no pre-registered claims`, pass: false },
+  { id: 'C7', name: `Claims read for every build, from its own record (${nClaims} of ${records.length})`, pass: nClaims === records.length },
+  { id: 'C8', name: 'The claims signal tells a pre-registered bar from a check written after its run — not yet: it counts both alike', pass: false },
 ];
 const claimStackHtml = CLAIMS
   .map((c) => `<div class="srow ${c.pass ? '' : 'red'}"><div class="d">${c.id}</div><div class="nm"><b>${esc(c.name)}</b>${c.pass ? '<span class="tag cy">pass</span>' : '<span class="tag rd">fail · kept</span>'}</div></div>`)

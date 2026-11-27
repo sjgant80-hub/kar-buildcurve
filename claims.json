@@ -1,7 +1,7 @@
 {
   "build": "kar-buildcurve",
-  "passed": 6,
-  "total": 7,
+  "passed": 7,
+  "total": 8,
   "claims": [
     {
       "id": "C1",
@@ -35,7 +35,12 @@
     },
     {
       "id": "C7",
-      "name": "Claims read for every build — not yet: 4 of 13 pages carry no pre-registered claims",
+      "name": "Claims read for every build, from its own record (13 of 13)",
+      "pass": true
+    },
+    {
+      "id": "C8",
+      "name": "The claims signal tells a pre-registered bar from a check written after its run — not yet: it counts both alike",
       "pass": false
     }
   ]
