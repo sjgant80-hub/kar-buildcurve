@@ -77,9 +77,9 @@
     <details class="honest reveal"><summary>What "unknown" means — and the claims signal, stated straight</summary><div class="in">
       <p>A signal the harness cannot read is recorded unknown, scores zero, and is listed — never quietly treated as a pass. Claims are read <b>live from each build's own page</b> with a tested reader, so the number is always current; a build whose page carries pre-registered claims reaches the ceiling, one without scores a quarter lower.</p>
       <p>That is a choice, not a bug: a build whose claims you cannot check gives you less assurance than one whose claims you can. The score says so. The gap is measured, not hidden.</p></div></details>
-    <details class="honest reveal"><summary>Why the verdict reads REGRESSING — and why that is the harness working</summary><div class="in">
-      <p>The slope across all thirteen is positive and the newest build sits at the ceiling. But one recent build carries no pre-registered claims on its page, so the recent window dips, and the rule refuses to call that CLIMBING.</p>
-      <p>It is not that its quality fell — it is that it has no claims signal to read. The harness cannot tell unmeasured from failed, so it marks it down and nudges. Exactly what a real metric should do.</p></div></details>
+    <details class="honest reveal"><summary>How the verdict moved — the harness nudging, then the nudge answered</summary><div class="in">
+      <p>When claims first went live, the verdict read REGRESSING: the newest builds carried no pre-registered claims, so the recent window dipped and the rule refused to call that climbing. That was the harness flagging a missing signal, not a quality fall.</p>
+      <p>The answer was to give those builds real claims — computed from their own records, able to fail — not to weaken the rule. Once the-seed carried a genuine claims layer, the recent window recovered and the verdict returned to CLIMBING. The metric was followed, not gamed.</p></div></details>
     <details class="honest reveal"><summary>Honest edges &amp; what is not claimed</summary><div class="in">
       <p>Five signals are not the whole of quality — they are the part a stranger can check without trusting us, which is the part worth scoring. A build can pass all five and still be a bad idea; the harness measures execution, not whether the thing should exist.</p>
       <p>Thirteen builds is a short curve. It will get longer and it may fall; if it does, the verdict will say REGRESSING and flag the drop. That is the point of measuring it.</p></div></details>

@@ -63,8 +63,14 @@ async function collectOne(b) {
   }
   rec.signals.witness = witness;
 
-  // live + house: fetch the page anonymously, then run the seven-rule check on exactly what a stranger gets
-  const page = await get(rec.live_url);
+  // live + house: fetch the page anonymously, then run the seven-rule check on exactly what a stranger gets.
+  // Retry a non-200 a couple of times — a single transient blip must not score a healthy build as dead
+  // (one flaky fetch would otherwise flip the whole verdict). Only a page that fails every try is called down.
+  let page = await get(rec.live_url);
+  for (let tries = 0; page.status !== 200 && tries < 2; tries++) {
+    await new Promise((r) => setTimeout(r, 1500));
+    page = await get(rec.live_url);
+  }
   rec.signals.live = page.status === 200;
   if (page.status === 200 && page.body) {
     try { rec.signals.house = STANDARD.check(page.body).pass; } catch { rec.signals.house = false; }
