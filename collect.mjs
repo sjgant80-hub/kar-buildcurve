@@ -82,11 +82,20 @@ async function collectOne(b) {
   // (RECEIPTS.claims parses the actual claim rows — table or .srow — so quoted examples are ignored).
   // This is always current: a repo that reseals (e.g. the-distillation between rounds) changes its page,
   // and the next collect re-reads the new verdicts. No hand-typed claims.json that silently goes stale.
+  rec.signals.claims = null;
   if (page.status === 200 && page.body) {
     const c = RECEIPTS.claims(page.body);
-    rec.signals.claims = c.length > 0 ? c.filter((x) => x.pass === true).length / c.length : null;
-  } else {
-    rec.signals.claims = null;
+    if (c.length > 0) rec.signals.claims = c.filter((x) => x.pass === true).length / c.length;
+  }
+  // fallback (older builds that render claims client-side, so nothing is in the static HTML): a claims.json
+  // the repo writes from its OWN record and holds with its OWN test (--check in CI) — current, not hand-typed.
+  // `--jq .content` emits a bare base64 string, not JSON: read it raw.
+  if (rec.signals.claims === null) {
+    const cj = (gh(['api', `repos/${OWNER}/${repo}/contents/claims.json`, '--jq', '.content']) || '').trim();
+    if (cj) {
+      try { const c = JSON.parse(Buffer.from(cj, 'base64').toString('utf8')); if (Number.isFinite(c.total) && c.total > 0) rec.signals.claims = c.passed / c.total; }
+      catch { /* leave unknown */ }
+    }
   }
 
   return rec;

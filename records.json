@@ -65,7 +65,7 @@
       "witness": true,
       "live": true,
       "house": false,
-      "claims": null
+      "claims": 0.5714285714285714
     },
     "note": "0.5B + library + gate vs raw 7B"
   },
@@ -79,7 +79,7 @@
       "witness": true,
       "live": true,
       "house": false,
-      "claims": null
+      "claims": 0.5555555555555556
     },
     "note": "pre-registered claims, identical re-run"
   },
