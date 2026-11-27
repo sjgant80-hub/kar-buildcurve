@@ -1,0 +1,42 @@
+{
+  "build": "kar-buildcurve",
+  "passed": 6,
+  "total": 7,
+  "claims": [
+    {
+      "id": "C1",
+      "name": "The scorer and trend kernels survive the mutation gate",
+      "pass": true
+    },
+    {
+      "id": "C2",
+      "name": "Every signal is fetched live — none hand-entered",
+      "pass": true
+    },
+    {
+      "id": "C3",
+      "name": "An unknown signal scores zero and is named, never a silent pass",
+      "pass": true
+    },
+    {
+      "id": "C4",
+      "name": "Verdict is CLIMBING only when slope > 0 and recent momentum >= 0",
+      "pass": true
+    },
+    {
+      "id": "C5",
+      "name": "The page passes the seven house-standard rules",
+      "pass": true
+    },
+    {
+      "id": "C6",
+      "name": "The whole curve re-derives in the browser from records.json",
+      "pass": true
+    },
+    {
+      "id": "C7",
+      "name": "Claims measured across the estate — not yet: 0 of 13 publish claims.json",
+      "pass": false
+    }
+  ]
+}

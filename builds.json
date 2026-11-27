@@ -1,0 +1,15 @@
+[
+  { "id": "witness",              "repo": "witness",              "date": "2026-09-01", "note": "the mutation gate — the trust rail's root" },
+  { "id": "fallforgemint",        "repo": "fallforgemint",        "date": "2026-11-10", "note": "own an SLM + a re-runnable receipt" },
+  { "id": "slm-suite",            "repo": "slm-suite",            "date": "2026-11-10", "note": "0.5B + library + gate vs raw 7B" },
+  { "id": "docdecdemo",           "repo": "docdecdemo",           "date": "2026-11-19", "note": "pre-registered claims, identical re-run" },
+  { "id": "acg-geo-repo",         "repo": "acg-geo-repo",         "date": "2026-11-16", "note": "config to seven files, witness 62/62" },
+  { "id": "airgap-prover",        "repo": "airgap-prover",        "date": "2026-11-23", "note": "witness the wire from where the chip can't reach" },
+  { "id": "estate-growth-engine", "repo": "estate-growth-engine", "date": "2026-11-23", "note": "the honest RSI factory (repo private, page public)" },
+  { "id": "house-standard",       "repo": "house-standard",       "date": "2026-11-25", "note": "the seven rules every page starts from" },
+  { "id": "the-climb",            "repo": "the-climb",            "date": "2026-11-24", "note": "one try 36.5% then climb 70.8%" },
+  { "id": "the-crystal",          "repo": "the-crystal",          "date": "2026-11-25", "note": "sealed 85.7% vs 31.0%" },
+  { "id": "the-verifier-set",     "repo": "the-verifier-set",     "date": "2026-11-25", "note": "139/144 sealed vs 34/144" },
+  { "id": "the-seed",             "repo": "the-seed",             "date": "2026-11-25", "note": "the capstone, on the house standard" },
+  { "id": "the-distillation",     "repo": "the-distillation",     "date": "2026-11-26", "note": "24.7% to 48.9% cold, waits on Simon's grant" }
+]

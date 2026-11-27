@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kar BuildCurve</title>
+<meta name="description" content="A harness that scores every public build on signals an outsider can check, and graphs whether the build quality is actually climbing." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 13 L6 7 L9 10 L15 3' stroke='%2349e8c8' fill='none' stroke-width='2'/></svg>" />
+<style>
+/*HOUSE_CSS*/
+
+/* the curve chart */
+.chartwrap{margin:0 0 1rem;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:1rem}
+#chart{width:100%;height:auto;display:block;touch-action:none}
+#chart .axis{stroke:var(--line);stroke-width:1}
+#chart .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4;opacity:.5}
+#chart .step{stroke:var(--gold);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+#chart .line{fill:none;stroke:var(--cy);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+#chart .dot{fill:var(--cy);stroke:var(--bg);stroke-width:2;cursor:pointer}
+#chart .dot.unknown{fill:var(--gold)}
+#chart .lbl{fill:var(--ink-dim);font:500 11px var(--mono)}
+.verdict{display:inline-flex;align-items:center;gap:.5rem;font:600 .95rem var(--mono);padding:.35rem .7rem;border-radius:999px;border:1px solid var(--line)}
+.verdict.climbing{color:var(--cy);border-color:color-mix(in oklab,var(--cy) 50%,transparent)}
+.verdict.regressing,.verdict.flat{color:var(--gold);border-color:color-mix(in oklab,var(--gold) 50%,transparent)}
+.cfacet{min-height:1.4em;margin:.6rem 0 0;font:500 .9rem var(--mono);color:var(--ink-dim)}
+.cfacet b{color:var(--ink)}
+.legend{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.6rem 0 0;font:500 .8rem var(--mono);color:var(--ink-dim)}
+.legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.35rem;vertical-align:middle}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of faces. Each lit face is one of this harness's own claims: cyan when it passed, red when it failed and was kept, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap hero-in">
+    <div class="eyebrow reveal">The one metric: do the builds get better?</div>
+    <h1>Kar's builds, scored on what a stranger can check — and <em>graphed.</em></h1>
+    <p class="lede reveal">Every public build is scored on signals no one must trust us for: did GitHub's runner go green, does the live page answer anyone, does it pass the house rules, does it carry its gate. Those scores over time are the curve.</p>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Reading the curve.</p>
+</header>
+
+<section class="pad" id="result">
+  <div class="wrap">
+    <h2 class="reveal">The verdict, re-derivable</h2>
+    <div class="stats" id="receipts">/*RECEIPTS*/</div>
+    <h3 class="reveal sub">This harness's own claims, written down first</h3>
+    <div class="stack reveal" id="claimStack">/*CLAIMS*/</div>
+  </div>
+</section>
+
+<section class="pad alt" id="signals">
+  <div class="wrap">
+    <h2 class="reveal">The five signals, and what each is worth</h2>
+    <p class="reveal sub">A build's score is a fixed weighted sum of these. The weights are here, so the number can be re-computed by hand. A signal we could not fetch scores zero and is named — a green you did not check is not a green.</p>
+    <div class="stack reveal" id="sigStack">/*STACK*/</div>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="reveal">The curve — re-derived in your browser</h2>
+    <p class="reveal sub">The real records ship with the page. Press the button and the two gated kernels — the scorer and the trend — run here, on your machine, and draw the line. Point at any build to see its signals.</p>
+    <div class="glass reveal">
+      <div class="chartwrap">
+        <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Build quality score over time"></svg>
+        <div class="legend"><span><i style="background:var(--cy)"></i>scored live</span><span><i style="background:var(--gold)"></i>a signal still unknown</span><span><i style="background:var(--gold);border-radius:0"></i>house standard landed</span></div>
+        <p class="cfacet" id="cfacet">Point at a build to read its signals.</p>
+      </div>
+      <div class="row"><button id="rederive" class="btn primary" type="button">Re-derive the curve</button> <span id="verdict" class="verdict">—</span></div>
+      <p class="out" id="out" aria-live="polite">Press the button — it scores every build from the shipped records and reads the trend.</p>
+    </div>
+
+    <details class="honest reveal"><summary>How the score is computed — the whole formula</summary><div class="in">
+      <p>Score is <b>ci·0.30 + live·0.20 + house·0.20 + claims·0.25 + witness·0.05</b>. CI, live and witness are booleans (1 or 0); claims is the fraction of pre-registered claims that pass; house is the seven-rule pass. The weights sum to one. The scorer kernel is mutation-gated, and the page re-runs that exact kernel.</p>
+      <p>Ordering is by each repo's real birth date from the GitHub API — our memory does not get to pick where a build sits on the line.</p></div></details>
+    <details class="honest reveal"><summary>What "unknown" means — and the claims gap, stated straight</summary><div class="in">
+      <p>A signal the harness cannot fetch is recorded unknown, scores zero, and is listed — never quietly treated as a pass. Right now <b>claims is unknown for every estate build</b>: none publishes a machine-readable <code>claims.json</code> yet.</p>
+      <p>That caps the whole curve a quarter below the ceiling. This harness ships the first <code>claims.json</code>, so the signal is wired and proven; the number climbs as repos adopt it. The gap is measured, not hidden.</p></div></details>
+    <details class="honest reveal"><summary>What the curve says tonight</summary><div class="in">
+      <p>The line steps up exactly when the house standard landed: the older builds pass CI and go live but fail the seven rules, the newer ones pass them. The build quality rose, and the rise is dated to a real cause — not asserted, measured on thirteen live pages.</p></div></details>
+    <details class="honest reveal"><summary>Honest edges &amp; what is not claimed</summary><div class="in">
+      <p>Five signals are not the whole of quality — they are the part a stranger can check without trusting us, which is the part worth scoring. A build can pass all five and still be a bad idea; the harness measures execution, not whether the thing should exist.</p>
+      <p>Thirteen builds is a short curve. It will get longer and it may fall; if it does, the verdict will say REGRESSING and flag the drop. That is the point of measuring it.</p></div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">Kar BuildCurve</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> Do the builds get better? Measured.<br><span>›</span> Signals an outsider can check.</div>
+  </div>
+</footer>
+<script type="module">
+/*KERNELS*/
+
+/*APP*/
+</script>
+</body>
+</html>

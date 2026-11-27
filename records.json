@@ -1,0 +1,184 @@
+[
+  {
+    "id": "acg-geo-repo",
+    "repo": "acg-geo-repo",
+    "date": "2026-07-04T07:04:33Z",
+    "live_url": "https://sjgant80-hub.github.io/acg-geo-repo/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": false,
+      "claims": null
+    },
+    "note": "config to seven files, witness 62/62"
+  },
+  {
+    "id": "witness",
+    "repo": "witness",
+    "date": "2026-07-26T14:54:24Z",
+    "live_url": "https://sjgant80-hub.github.io/witness/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": false,
+      "claims": null
+    },
+    "note": "the mutation gate — the trust rail's root"
+  },
+  {
+    "id": "fallforgemint",
+    "repo": "fallforgemint",
+    "date": "2026-09-17T16:09:37Z",
+    "live_url": "https://sjgant80-hub.github.io/fallforgemint/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": false,
+      "claims": null
+    },
+    "note": "own an SLM + a re-runnable receipt"
+  },
+  {
+    "id": "airgap-prover",
+    "repo": "airgap-prover",
+    "date": "2026-10-05T17:53:19Z",
+    "live_url": "https://sjgant80-hub.github.io/airgap-prover/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": false,
+      "claims": null
+    },
+    "note": "witness the wire from where the chip can't reach"
+  },
+  {
+    "id": "slm-suite",
+    "repo": "slm-suite",
+    "date": "2026-11-09T21:27:29Z",
+    "live_url": "https://sjgant80-hub.github.io/slm-suite/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": false,
+      "claims": null
+    },
+    "note": "0.5B + library + gate vs raw 7B"
+  },
+  {
+    "id": "docdecdemo",
+    "repo": "docdecdemo",
+    "date": "2026-11-14T19:18:04Z",
+    "live_url": "https://sjgant80-hub.github.io/docdecdemo/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": false,
+      "claims": null
+    },
+    "note": "pre-registered claims, identical re-run"
+  },
+  {
+    "id": "estate-growth-engine",
+    "repo": "estate-growth-engine",
+    "date": "2026-11-23T20:15:07Z",
+    "live_url": "https://sjgant80-hub.github.io/estate-growth-engine/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": true,
+      "claims": null
+    },
+    "note": "the honest RSI factory (repo private, page public)"
+  },
+  {
+    "id": "the-climb",
+    "repo": "the-climb",
+    "date": "2026-11-24T00:43:37Z",
+    "live_url": "https://sjgant80-hub.github.io/the-climb/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": true,
+      "claims": null
+    },
+    "note": "one try 36.5% then climb 70.8%"
+  },
+  {
+    "id": "the-crystal",
+    "repo": "the-crystal",
+    "date": "2026-11-24T11:18:19Z",
+    "live_url": "https://sjgant80-hub.github.io/the-crystal/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": true,
+      "claims": null
+    },
+    "note": "sealed 85.7% vs 31.0%"
+  },
+  {
+    "id": "the-verifier-set",
+    "repo": "the-verifier-set",
+    "date": "2026-11-24T21:13:44Z",
+    "live_url": "https://sjgant80-hub.github.io/the-verifier-set/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": true,
+      "claims": null
+    },
+    "note": "139/144 sealed vs 34/144"
+  },
+  {
+    "id": "the-seed",
+    "repo": "the-seed",
+    "date": "2026-11-25T15:01:40Z",
+    "live_url": "https://sjgant80-hub.github.io/the-seed/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": true,
+      "claims": null
+    },
+    "note": "the capstone, on the house standard"
+  },
+  {
+    "id": "house-standard",
+    "repo": "house-standard",
+    "date": "2026-11-25T19:42:09Z",
+    "live_url": "https://sjgant80-hub.github.io/house-standard/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": true,
+      "claims": null
+    },
+    "note": "the seven rules every page starts from"
+  },
+  {
+    "id": "the-distillation",
+    "repo": "the-distillation",
+    "date": "2026-11-25T22:11:09Z",
+    "live_url": "https://sjgant80-hub.github.io/the-distillation/",
+    "signals": {
+      "ci": true,
+      "witness": true,
+      "live": true,
+      "house": true,
+      "claims": null
+    },
+    "note": "24.7% to 48.9% cold, waits on Simon's grant"
+  }
+]

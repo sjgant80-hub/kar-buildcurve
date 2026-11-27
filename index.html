@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kar BuildCurve</title>
+<meta name="description" content="A harness that scores every public build on signals an outsider can check, and graphs whether the build quality is actually climbing." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 13 L6 7 L9 10 L15 3' stroke='%2349e8c8' fill='none' stroke-width='2'/></svg>" />
+<style>
+/* house.css — the AI Native house standard: one token sheet, one kit. Every page is built from these and nothing else.
+   HERO · RECEIPTS · THE STACK · THE GLASS · HONEST EXPANDER. The law of the page: the loudest true number leads, every
+   caveat waits behind a click, and no section is prose. Fonts are the house's three faces, served from the page. */
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Hanken Grotesk';src:url('vendor/fonts/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--bg:#02070c;--bg2:#060e18;--panel:#081320;--ink:#e9f2f6;--soft:#aebecb;--muted:#6f8698;--cyan:#49e8c8;--cyan-dim:#1f6a60;--gold:#ffcf6a;--red:#ff6b6b;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);--display:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--gut:max(20px,env(safe-area-inset-left,0px));--gutr:max(20px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{line-height:1.5;font-size:16px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+.mono{font-family:var(--mono)}
+em{font-style:italic;font-family:var(--display);font-weight:600}
+code{font:500 .88em var(--mono);color:var(--cyan);overflow-wrap:anywhere}
+.pass{color:var(--cyan)}.fail{color:var(--red)}.pend{color:var(--gold)}.dim{color:var(--muted)}
+
+/* HERO: the crystal behind the headline */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 70% 18%,#0a1826 0%,var(--bg) 58%)}
+#crystal{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,7,12,.78) 0%,rgba(2,7,12,.34) 46%,rgba(2,7,12,0) 70%),radial-gradient(130% 110% at 50% 42%,transparent 50%,rgba(2,6,12,.7) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:12vh;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98;letter-spacing:-.02em;margin:18px 0 0;text-wrap:balance;max-width:14ch}
+h1 em{color:var(--cyan)}
+.sub{font-size:clamp(16px,2.3vw,21px);color:var(--soft);max-width:46ch;margin:26px 0 0;line-height:1.55}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13.5px;letter-spacing:.02em;padding:13px 20px;min-height:46px;border-radius:999px;text-decoration:none;transition:.18s ease;white-space:nowrap;cursor:pointer;border:1px solid transparent;background:none;color:var(--ink)}
+.btn.primary{background:var(--cyan);color:#021310;font-weight:700}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px -12px var(--cyan)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.facet{position:absolute;z-index:3;left:var(--gut);bottom:22px;font:500 12px/1.5 var(--mono);color:var(--soft);max-width:min(560px,calc(100vw - 40px));min-height:18px;pointer-events:none}
+.facet b{color:var(--ink);font-weight:500}
+
+/* SECTIONS */
+section{position:relative;z-index:2}
+.pad{padding-block:clamp(72px,11vh,140px)}
+.alt{background:linear-gradient(180deg,var(--bg),#040b14);border-top:1px solid var(--line2)}
+.deep{background:var(--bg2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.kline{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin:0 0 20px}
+.claim{font-family:var(--display);font-weight:400;font-size:clamp(30px,5.2vw,58px);line-height:1.05;letter-spacing:-.015em;text-wrap:balance;max-width:20ch;margin:0}
+.claim b{font-weight:600}
+.claim em{color:var(--cyan)}
+.lede{color:var(--soft);font-size:clamp(15px,1.9vw,18px);line-height:1.6;max-width:52ch;margin:26px 0 0}
+.lede b{color:var(--ink);font-weight:600}
+
+/* RECEIPTS: the number is the hero */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:64px;border-top:1px solid var(--line);padding-top:48px}
+.stat .n{font-family:var(--mono);font-weight:700;font-size:clamp(38px,6.6vw,76px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.stat .n .was{color:var(--muted)}.stat .n .arrow{color:var(--cyan-dim);padding:0 .12em}.stat .n .now{color:var(--cyan)}.stat .n .bad{color:var(--red)}.stat .n .wait{color:var(--gold)}
+.stat .lab{color:var(--soft);font-size:14px;margin-top:16px;line-height:1.5;max-width:28ch}
+.stat .lab b{color:var(--ink);font-weight:600}
+.src{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);text-decoration:none;margin-top:10px;border-bottom:1px dotted var(--muted);padding-bottom:2px}
+.src:hover{color:var(--cyan);border-color:var(--cyan)}
+.wins{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:42px}
+.win{border:1px solid var(--line2);border-radius:16px;padding:26px 22px;background:var(--panel)}
+.win .wn{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.6vw,42px);color:var(--cyan);letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.win .wn .of{color:var(--muted)}
+.win .wl{color:var(--soft);font-size:13px;margin-top:12px;line-height:1.5}
+
+/* CARDS */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.acts.two{grid-template-columns:repeat(2,1fr)}
+.act{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel),#050c15);border:1px solid var(--line2);border-radius:18px;padding:28px 24px 24px;text-decoration:none;transition:.2s ease;overflow:hidden}
+a.act:hover,.act.lift:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 24px 60px -34px #000}
+.act::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(73,232,200,.10),transparent 60%)}
+.act:hover::before{opacity:1}
+.act .num{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--muted)}
+.act h3{font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:-.01em;margin:14px 0 0}
+.act p{color:var(--soft);font-size:14.5px;line-height:1.55;margin:10px 0 0;flex:1}
+.act .go{font-family:var(--mono);font-size:12.5px;color:var(--cyan);margin-top:18px;display:inline-flex;gap:7px;align-items:center}
+
+/* THE STACK: one line per layer */
+.stack{margin-top:44px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#040b13}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;border-top:1px solid var(--line2);padding:16px 22px;transition:.16s}
+.srow:first-child{border-top:none}
+.srow:hover{background:#08141f}
+.srow .d{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.12em}
+.srow .nm{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.srow .nm b{font-family:var(--display);font-weight:500;font-size:19px}
+.srow .nm span{color:var(--soft);font-size:14px;min-width:0;overflow-wrap:anywhere}
+.srow.red .d{color:var(--red)}.srow.gold .d{color:var(--gold)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.off{color:var(--muted);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.spark{display:block;width:100%;max-width:520px;height:64px;margin:12px 0 0}
+.tag.cy{color:var(--cyan);border:1px solid rgba(73,232,200,.32)}
+.tag.gd{color:var(--gold);border:1px solid rgba(255,207,106,.34);animation:breathe 2.4s ease-in-out infinite}
+.tag.rd{color:var(--red);border:1px solid rgba(255,107,107,.4)}
+@keyframes breathe{50%{opacity:.55}}
+
+/* THE GLASS: it runs here, on the visitor's own device */
+.glass{margin-top:44px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#07121d,#040b13);padding:26px 24px;box-shadow:0 30px 80px -50px #000,inset 0 1px 0 rgba(255,255,255,.04)}
+.glass h3{font-family:var(--display);font-weight:500;font-size:24px;margin:0 0 6px}
+.glass .hint{color:var(--soft);font-size:14px;margin:0 0 16px;max-width:60ch}
+.glass .out{font:500 13px/1.6 var(--mono);color:var(--soft);margin:14px 0 0;min-height:22px}
+.glass textarea,.glass input,.glass select{font:500 13px/1.5 var(--mono);color:var(--ink);background:rgba(2,7,12,.75);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%;min-height:42px}
+.glass textarea{width:100%;min-height:128px}
+.glass label{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:inline-flex;flex-direction:column;gap:5px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:rgba(2,7,12,.5);min-width:0}
+.box h4{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+pre{font:500 12.5px/1.55 var(--mono);color:var(--ink);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.wall svg{width:100%;height:auto;display:block}
+.wall rect{cursor:pointer;transition:opacity .15s}
+.wall rect:hover{opacity:.7}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* PROOF + THE HONEST EXPANDER */
+.proof{text-align:center}
+.proof .hl{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(38px,8vw,88px);line-height:1;letter-spacing:-.02em;margin:0}
+.proof .hl .a{color:var(--muted)}.proof .hl .b{color:var(--cyan)}
+.proof .sub2{color:var(--soft);margin:24px auto 0;max-width:42ch;font-size:16px}
+.links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.plink{font-family:var(--mono);font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;transition:.18s;min-height:44px;display:inline-flex;align-items:center}
+.plink:hover{border-color:var(--cyan);color:var(--cyan)}
+details.honest{max-width:680px;margin:22px auto 0;border:1px solid var(--line2);border-radius:14px;background:#040b13;text-align:left}
+details.honest:first-of-type{margin-top:52px}
+details.honest summary{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--muted);padding:16px 20px;cursor:pointer;list-style:none;min-height:48px}
+details.honest summary::-webkit-details-marker{display:none}
+details.honest summary::before{content:"+ ";color:var(--cyan)}
+details.honest[open] summary::before{content:"– "}
+details.honest .in{padding:0 20px 20px;color:var(--soft);font-size:14px;line-height:1.6}
+details.honest .in p{margin:0 0 10px}
+details.honest .in b{color:var(--ink)}
+details.honest .in a{color:var(--cyan)}
+
+footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-index:2}
+.frow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:22px}
+.taglist{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;letter-spacing:.02em}
+.taglist span{color:var(--cyan)}
+.fnote{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:14px;letter-spacing:.02em;line-height:1.8}
+.fnote a{color:var(--soft)}
+
+/* MOTION */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.acts{grid-template-columns:repeat(2,1fr)}.wins{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.stats{grid-template-columns:1fr;gap:40px}.two{grid-template-columns:1fr}.hero-shade{background:linear-gradient(180deg,rgba(2,7,12,.2) 0%,rgba(2,7,12,.82) 62%)}.hero{align-items:flex-end}.hero .wrap{padding-block:9vh}}
+@media(max-width:680px){.acts,.acts.two{grid-template-columns:1fr}.srow{grid-template-columns:48px minmax(0,1fr);padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.tag.gd{animation:none}.btn,.act{transition:none}}
+
+/* the curve chart */
+.chartwrap{margin:0 0 1rem;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:1rem}
+#chart{width:100%;height:auto;display:block;touch-action:none}
+#chart .axis{stroke:var(--line);stroke-width:1}
+#chart .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4;opacity:.5}
+#chart .step{stroke:var(--gold);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+#chart .line{fill:none;stroke:var(--cy);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+#chart .dot{fill:var(--cy);stroke:var(--bg);stroke-width:2;cursor:pointer}
+#chart .dot.unknown{fill:var(--gold)}
+#chart .lbl{fill:var(--ink-dim);font:500 11px var(--mono)}
+.verdict{display:inline-flex;align-items:center;gap:.5rem;font:600 .95rem var(--mono);padding:.35rem .7rem;border-radius:999px;border:1px solid var(--line)}
+.verdict.climbing{color:var(--cy);border-color:color-mix(in oklab,var(--cy) 50%,transparent)}
+.verdict.regressing,.verdict.flat{color:var(--gold);border-color:color-mix(in oklab,var(--gold) 50%,transparent)}
+.cfacet{min-height:1.4em;margin:.6rem 0 0;font:500 .9rem var(--mono);color:var(--ink-dim)}
+.cfacet b{color:var(--ink)}
+.legend{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.6rem 0 0;font:500 .8rem var(--mono);color:var(--ink-dim)}
+.legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.35rem;vertical-align:middle}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of faces. Each lit face is one of this harness's own claims: cyan when it passed, red when it failed and was kept, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap hero-in">
+    <div class="eyebrow reveal">The one metric: do the builds get better?</div>
+    <h1>Kar's builds, scored on what a stranger can check — and <em>graphed.</em></h1>
+    <p class="lede reveal">Every public build is scored on signals no one must trust us for: did GitHub's runner go green, does the live page answer anyone, does it pass the house rules, does it carry its gate. Those scores over time are the curve.</p>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Reading the curve.</p>
+</header>
+
+<section class="pad" id="result">
+  <div class="wrap">
+    <h2 class="reveal">The verdict, re-derivable</h2>
+    <div class="stats" id="receipts"><div class="stat reveal"><div class="n">▲ CLIMBING</div><div class="lab">the trend across 13 live builds · slope +0.02308</div><a class="src" href="records.json">receipt: the collected run ↗</a></div><div class="stat reveal"><div class="n">0.55→0.75</div><div class="lab">mean score before vs after the house standard landed</div><a class="src" href="records.json">receipt: the collected run ↗</a></div><div class="stat reveal"><div class="n">13/13</div><div class="lab">live pages that answered an anonymous request — anyone can re-check</div><a class="src" href="records.json">receipt: the collected run ↗</a></div><div class="stat reveal"><div class="n" style="color:var(--red)">0/13</div><div class="lab">builds that publish a machine-readable claims.json — the gap, measured not hidden</div><a class="src" href="records.json">receipt: the collected run ↗</a></div></div>
+    <h3 class="reveal sub">This harness's own claims, written down first</h3>
+    <div class="stack reveal" id="claimStack"><div class="srow "><div class="d">C1</div><div class="nm"><b>The scorer and trend kernels survive the mutation gate</b><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C2</div><div class="nm"><b>Every signal is fetched live — none hand-entered</b><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C3</div><div class="nm"><b>An unknown signal scores zero and is named, never a silent pass</b><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C4</div><div class="nm"><b>Verdict is CLIMBING only when slope &gt; 0 and recent momentum &gt;= 0</b><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C5</div><div class="nm"><b>The page passes the seven house-standard rules</b><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C6</div><div class="nm"><b>The whole curve re-derives in the browser from records.json</b><span class="tag cy">pass</span></div></div><div class="srow red"><div class="d">C7</div><div class="nm"><b>Claims measured across the estate — not yet: 0 of 13 publish claims.json</b><span class="tag rd">fail · kept</span></div></div></div>
+  </div>
+</section>
+
+<section class="pad alt" id="signals">
+  <div class="wrap">
+    <h2 class="reveal">The five signals, and what each is worth</h2>
+    <p class="reveal sub">A build's score is a fixed weighted sum of these. The weights are here, so the number can be re-computed by hand. A signal we could not fetch scores zero and is named — a green you did not check is not a green.</p>
+    <div class="stack reveal" id="sigStack"><div class="srow"><div class="d">0.30</div><div class="nm"><b>GitHub's own runner is green</b><span>the un-forgeable proof of the code — a boolean from the Actions API</span><span class="tag cy">ci</span></div></div><div class="srow"><div class="d">0.20</div><div class="nm"><b>the live page answers anyone</b><span>an anonymous HTTP 200 — the un-forgeable proof it is usable</span><span class="tag cy">live</span></div></div><div class="srow"><div class="d">0.20</div><div class="nm"><b>the page passes the seven house rules</b><span>the quality bar, checked against exactly what a stranger is served</span><span class="tag cy">house</span></div></div><div class="srow"><div class="d">0.25</div><div class="nm"><b>pre-registered claims that pass</b><span>a fraction — kept failures count against it, honestly; unknown where unpublished</span><span class="tag cy">claims</span></div></div><div class="srow"><div class="d">0.05</div><div class="nm"><b>the CI invokes the mutation gate</b><span>the build proves itself, not just runs — read from the committed workflow</span><span class="tag cy">witness</span></div></div></div>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="reveal">The curve — re-derived in your browser</h2>
+    <p class="reveal sub">The real records ship with the page. Press the button and the two gated kernels — the scorer and the trend — run here, on your machine, and draw the line. Point at any build to see its signals.</p>
+    <div class="glass reveal">
+      <div class="chartwrap">
+        <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Build quality score over time"></svg>
+        <div class="legend"><span><i style="background:var(--cy)"></i>scored live</span><span><i style="background:var(--gold)"></i>a signal still unknown</span><span><i style="background:var(--gold);border-radius:0"></i>house standard landed</span></div>
+        <p class="cfacet" id="cfacet">Point at a build to read its signals.</p>
+      </div>
+      <div class="row"><button id="rederive" class="btn primary" type="button">Re-derive the curve</button> <span id="verdict" class="verdict">—</span></div>
+      <p class="out" id="out" aria-live="polite">Press the button — it scores every build from the shipped records and reads the trend.</p>
+    </div>
+
+    <details class="honest reveal"><summary>How the score is computed — the whole formula</summary><div class="in">
+      <p>Score is <b>ci·0.30 + live·0.20 + house·0.20 + claims·0.25 + witness·0.05</b>. CI, live and witness are booleans (1 or 0); claims is the fraction of pre-registered claims that pass; house is the seven-rule pass. The weights sum to one. The scorer kernel is mutation-gated, and the page re-runs that exact kernel.</p>
+      <p>Ordering is by each repo's real birth date from the GitHub API — our memory does not get to pick where a build sits on the line.</p></div></details>
+    <details class="honest reveal"><summary>What "unknown" means — and the claims gap, stated straight</summary><div class="in">
+      <p>A signal the harness cannot fetch is recorded unknown, scores zero, and is listed — never quietly treated as a pass. Right now <b>claims is unknown for every estate build</b>: none publishes a machine-readable <code>claims.json</code> yet.</p>
+      <p>That caps the whole curve a quarter below the ceiling. This harness ships the first <code>claims.json</code>, so the signal is wired and proven; the number climbs as repos adopt it. The gap is measured, not hidden.</p></div></details>
+    <details class="honest reveal"><summary>What the curve says tonight</summary><div class="in">
+      <p>The line steps up exactly when the house standard landed: the older builds pass CI and go live but fail the seven rules, the newer ones pass them. The build quality rose, and the rise is dated to a real cause — not asserted, measured on thirteen live pages.</p></div></details>
+    <details class="honest reveal"><summary>Honest edges &amp; what is not claimed</summary><div class="in">
+      <p>Five signals are not the whole of quality — they are the part a stranger can check without trusting us, which is the part worth scoring. A build can pass all five and still be a bad idea; the harness measures execution, not whether the thing should exist.</p>
+      <p>Thirteen builds is a short curve. It will get longer and it may fall; if it does, the verdict will say REGRESSING and flag the drop. That is the point of measuring it.</p></div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">Kar BuildCurve</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> Do the builds get better? Measured.<br><span>›</span> Signals an outsider can check.</div>
+  </div>
+</footer>
+<script type="module">
+// vendor/house/crystal.js, inlined byte for byte (export removed)
+const CRYSTAL = (() => {
+// crystal.js — the house hero: a living crystal, drawn by one fragment shader. No library is fetched.
+//
+// It is a real solid, not a picture of one: a 32-faced gem (an icosahedron cut by a dodecahedron) that every pixel's
+// ray is intersected with exactly. Light is bent into the body, carried through it, turned back where it cannot leave
+// and bent out again, once for each of three colours, so the facets split light the way glass does. The body absorbs
+// as it carries; its edges burn; a slow lattice of light moves inside it.
+//
+// And it is bound to data. Each of the 32 faces holds a state the page gives it: dark, proven (cyan), sealing (gold,
+// breathing) or failed (red, kept). A page lights a face only for a receipt it has re-derived, so the crystal is the
+// record, not decoration. A face can be pointed at and pressed: the page is told which one.
+//
+//   mount(canvas, options) → { setFaces, setEnergy, setCentre, onHover, onPick, redraw, destroy, FACES }   or null
+// It decides nothing. With no WebGL the canvas is left as it is (the page's own background shows) and null is returned.
+
+const FACES = 32;
+const STATE = { dark: 0, proven: 1, sealing: 2, failed: 3 };
+const PHI = (1 + Math.sqrt(5)) / 2;
+const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+// ten icosahedron normals, then six dodecahedron normals; each stands for a pair of opposite faces (i and i + 16)
+const NORMALS = [[1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1], [0, 1, PHI + 1], [0, -1, PHI + 1], [PHI + 1, 0, 1], [-PHI - 1, 0, 1], [1, PHI + 1, 0], [-1, PHI + 1, 0], [0, PHI, 1], [0, -PHI, 1], [1, 0, PHI], [-1, 0, PHI], [PHI, 1, 0], [-PHI, 1, 0]].map(unit);
+const R_ICOSA = 1.2, R_CUT = 1.37, CAMERA = 5.2, FOV = 0.8284;
+
+const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FRAG = `
+precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform mat3 uRot; uniform mat3 uInv; uniform vec3 uCen;
+uniform vec3 uN[16]; uniform float uR[16]; uniform float uState[32]; uniform float uEnergy; uniform float uHot;
+const vec3 CYAN = vec3(0.286, 0.910, 0.784); const vec3 GOLD = vec3(1.0, 0.812, 0.416); const vec3 RED = vec3(1.0, 0.42, 0.42);
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec3 tint(float s){ return s < 0.5 ? vec3(0.0) : s < 1.5 ? CYAN : s < 2.5 ? GOLD : RED; }
+// the solid: sixteen pairs of planes. Where a ray enters and leaves, through which faces, and how near an edge.
+bool solid(vec3 ro, vec3 rd, out float tN, out float tF, out vec3 nN, out vec3 nF, out float sN, out float sF, out float eN, out float eF, out float iN){
+  tN = -1e9; tF = 1e9; float tN2 = -1e9; float tF2 = 1e9; nN = vec3(0.0); nF = vec3(0.0); sN = 0.0; sF = 0.0; iN = -1.0;
+  for (int i = 0; i < 16; i++){
+    vec3 n = uN[i]; float dn = dot(rd, n); dn = abs(dn) < 1e-5 ? 1e-5 : dn; float po = dot(ro, n);
+    float tp = (uR[i] - po) / dn; float tm = (-uR[i] - po) / dn;
+    float ta; float tb; vec3 na; vec3 nb; float sa; float sb; float ia;
+    if (dn < 0.0) { ta = tp; na = n; sa = uState[i]; ia = float(i); tb = tm; nb = -n; sb = uState[i + 16]; }
+    else { ta = tm; na = -n; sa = uState[i + 16]; ia = float(i) + 16.0; tb = tp; nb = n; sb = uState[i]; }
+    if (ta > tN) { tN2 = tN; tN = ta; nN = na; sN = sa; iN = ia; } else if (ta > tN2) { tN2 = ta; }
+    if (tb < tF) { tF2 = tF; tF = tb; nF = nb; sF = sb; } else if (tb < tF2) { tF2 = tb; }
+  }
+  eN = tN - tN2; eF = tF2 - tF;
+  return tN < tF && tF > 0.0;
+}
+// what the crystal reflects and bends: a dark sea, three lamps, a horizon, slow bars of light
+vec3 world(vec3 d){
+  vec3 c = mix(vec3(0.0006, 0.003, 0.006), vec3(0.006, 0.028, 0.042), pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.5));
+  c += CYAN * 2.2 * pow(max(dot(d, normalize(vec3(0.6, 0.7, 0.4))), 0.0), 26.0);
+  c += vec3(0.6, 0.8, 1.0) * 1.3 * pow(max(dot(d, normalize(vec3(-0.7, 0.3, 0.5))), 0.0), 60.0);
+  c += GOLD * 0.55 * pow(max(dot(d, normalize(vec3(0.1, -0.8, 0.5))), 0.0), 28.0);
+  c += vec3(0.15, 0.5, 0.45) * exp(-abs(d.y) * 14.0) * 0.12;
+  float bars = smoothstep(0.9, 1.0, sin(d.x * 9.0 + d.z * 5.0 + uTime * 0.07) * 0.5 + 0.5);
+  return c + vec3(0.5, 0.9, 0.85) * bars * 0.22 * smoothstep(-0.2, 0.6, d.y);
+}
+// one colour of light through the body: bent in, carried, turned back once if it cannot leave, bent out
+vec3 through(vec3 p, vec3 rd, vec3 n, float ior, out float path, out float sX, out float eX){
+  vec3 d = refract(rd, n, 1.0 / ior); vec3 o = p - n * 0.003; vec3 leave = d; path = 0.0; sX = 0.0; eX = 1.0;
+  for (int b = 0; b < 2; b++){
+    float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+    solid(o, d, tN, tF, nN, nF, sN, sF, eN, eF, iN);
+    path += max(tF, 0.0);
+    if (b == 0) { sX = sF; eX = eF; }
+    vec3 r = refract(d, -nF, ior);
+    if (dot(r, r) > 0.0) { leave = r; break; }
+    vec3 q = o + d * tF; d = reflect(d, -nF); o = q - nF * 0.003; leave = d;
+  }
+  return leave;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 ro = vec3(0.0, 0.0, ${CAMERA.toFixed(1)}); vec3 rd = normalize(vec3(uv * ${FOV.toFixed(4)}, -1.0));
+  // the room: depth, a breath of light round the crystal, three drifts of dust
+  vec3 col = mix(vec3(0.0002, 0.0008, 0.0016), vec3(0.0016, 0.0042, 0.0085), exp(-length(uv - vec2(0.36, 0.3)) * 1.9));
+  float near = length(cross(rd, uCen - ro));
+  col += CYAN * 0.010 * uEnergy * exp(-near * near * 0.42);
+  for (int k = 0; k < 3; k++){
+    float sc = 14.0 + float(k) * 11.0; vec2 g = uv * sc + vec2(uTime * 0.010 * float(k + 1), uTime * 0.006);
+    vec2 id = floor(g); vec2 f = fract(g) - 0.5; float h = hash(id + float(k) * 17.0);
+    vec2 o = vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5; float tw = 0.5 + 0.5 * sin(uTime * (0.6 + h * 2.0) + h * 40.0);
+    col += vec3(0.56, 0.91, 0.85) * smoothstep(0.045, 0.0, length(f - o * 0.7)) * step(0.9, h) * tw * (0.22 - 0.05 * float(k));
+  }
+  vec3 lo = uInv * (ro - uCen); vec3 ld = uInv * rd;
+  float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+  if (solid(lo, ld, tN, tF, nN, nF, sN, sF, eN, eF, iN) && tN > 0.0){
+    vec3 p = lo + ld * tN; float facing = max(dot(-ld, nN), 0.0); float fres = pow(1.0 - facing, 3.0);
+    float pa; float sa; float ea; float pathG; float sX; float eX;
+    vec3 dr = through(p, ld, nN, 1.41, pa, sa, ea);
+    vec3 dg = through(p, ld, nN, 1.45, pathG, sX, eX);
+    vec3 db = through(p, ld, nN, 1.50, pa, sa, ea);
+    vec3 bent = vec3(world(uRot * dr).r, world(uRot * dg).g, world(uRot * db).b);
+    vec3 body = exp(-pathG * vec3(1.5, 0.38, 0.52) * 0.8);
+    vec3 c = mix(bent * body, world(uRot * reflect(ld, nN)), 0.06 + 0.9 * fres);
+    vec3 cN = tint(sN); vec3 cX = tint(sX);
+    float breath = (sN > 1.5 && sN < 2.5) ? 0.6 + 0.4 * sin(uTime * 1.8 + iN) : 1.0;
+    c += cN * (0.012 + 0.10 * fres) * breath * uEnergy;                 // a lit face glows from within
+    c += cX * 0.03 * body.g * uEnergy;                                  // the far side, seen through the body
+    float edge = exp(-eN * 90.0) + 0.35 * exp(-eX * 60.0) * body.g;      // edges burn
+    c += mix(vec3(0.16, 0.55, 0.48), cN, step(0.5, sN)) * edge * (0.35 + 0.45 * uEnergy);
+    vec3 mid = p + refract(ld, nN, 1.0 / 1.45) * pathG * 0.5;           // the lattice of light inside
+    c += CYAN * pow(noise(mid * 3.2 + vec3(0.0, uTime * 0.12, uTime * 0.05)), 3.0) * 0.05 * uEnergy;
+    c += vec3(0.5, 0.9, 0.85) * (1.0 - step(0.5, abs(iN - uHot))) * 0.07;         // the face under the pointer
+    col = c;
+  }
+  col *= 1.0 - 0.5 * pow(length(uv * vec2(0.75, 1.0)), 2.2);
+  col = 1.0 - exp(-col * 2.4);
+  col = pow(col, vec3(0.4545)); col = mix(col, col * col * (3.0 - 2.0 * col), 0.65) + (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.014;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+const mul = (m, v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+// rot(yaw, pitch) → the turn of the crystal as a column-major 3×3, and its inverse (its transpose)
+function rot(yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+  const m = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+  return { m, inv: [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]] };
+}
+// faceAt(u, v, aspect, turn, centre, cut) → the face (0…31) a ray through that point of the screen enters by, or -1.
+// u, v run 0…1 from the top left. The same sum the shader does, so the page and the picture agree on which face it is.
+function faceAt(u, v, aspect, turn, centre, cut) {
+  const x = (u - 0.5) * aspect * FOV, y = (0.5 - v) * FOV, l = Math.hypot(x, y, 1);
+  const rd = mul(turn.inv, [x / l, y / l, -1 / l]), ro = mul(turn.inv, [-centre[0], -centre[1], CAMERA - centre[2]]);
+  let tN = -1e9, tF = 1e9, face = -1;
+  for (let i = 0; i < 16; i++) {
+    const n = NORMALS[i], r = i < 10 ? R_ICOSA : cut;
+    let dn = rd[0] * n[0] + rd[1] * n[1] + rd[2] * n[2]; if (Math.abs(dn) < 1e-5) dn = 1e-5;
+    const po = ro[0] * n[0] + ro[1] * n[1] + ro[2] * n[2], tp = (r - po) / dn, tm = (-r - po) / dn;
+    const ta = dn < 0 ? tp : tm, tb = dn < 0 ? tm : tp;
+    if (ta > tN) { tN = ta; face = dn < 0 ? i : i + 16; }
+    if (tb < tF) tF = tb;
+  }
+  return tN < tF && tN > 0 ? face : -1;
+}
+
+function mount(canvas, options) {
+  const opt = options || {};
+  let gl = null;
+  try { gl = canvas && canvas.getContext ? canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }) : null; } catch { gl = null; }
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const U = (n) => gl.getUniformLocation(prog, n);
+  const u = { res: U('uRes'), time: U('uTime'), rot: U('uRot'), inv: U('uInv'), cen: U('uCen'), n: U('uN[0]'), r: U('uR[0]'), state: U('uState[0]'), energy: U('uEnergy'), hot: U('uHot') };
+  gl.uniform3fv(u.n, new Float32Array(NORMALS.flat()));
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = { faces: new Float32Array(FACES), energy: opt.energy ?? 0.8, target: opt.energy ?? 0.8, centre: [0, 0, 0], yaw: 0.5, pitch: 0.18, vy: 0, vp: 0, drag: null, hot: -1, scale: 1, ms: 16, t: 0, last: 0, seen: true, raf: 0, dead: false, hover: null, pick: null, turn: rot(0.5, 0.18), cut: R_CUT };
+  const size = () => {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, d = Math.min(1.5, globalThis.devicePixelRatio || 1) * S.scale;
+    const W = Math.max(2, Math.round(w * d)), H = Math.max(2, Math.round(h * d));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    S.centre = typeof opt.centre === 'function' ? opt.centre(w, h) : [w > 820 ? 1.25 : 0, w > 820 ? 0 : 0.55, 0];
+  };
+  const draw = () => {
+    size();
+    S.turn = rot(S.yaw, S.pitch);
+    S.cut = R_CUT + 0.07 * Math.sin(S.t * 0.35);                        // the cut faces open and close: it breathes
+    const r = new Float32Array(16); for (let i = 0; i < 16; i++) r[i] = i < 10 ? R_ICOSA : S.cut;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.time, S.t); gl.uniformMatrix3fv(u.rot, false, new Float32Array(S.turn.m)); gl.uniformMatrix3fv(u.inv, false, new Float32Array(S.turn.inv));
+    gl.uniform3f(u.cen, S.centre[0], S.centre[1], S.centre[2]); gl.uniform1fv(u.r, r); gl.uniform1fv(u.state, S.faces); gl.uniform1f(u.energy, S.energy); gl.uniform1f(u.hot, S.hot);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const frame = (now) => {
+    if (S.dead) return;
+    S.raf = requestAnimationFrame(frame);
+    if (!S.seen || (typeof document !== 'undefined' && document.hidden)) { S.last = now; return; }
+    const dt = Math.min(0.05, (now - (S.last || now)) / 1000); S.last = now;
+    S.ms += ((dt * 1000) - S.ms) * 0.08;
+    if (S.ms > 30 && S.scale > 0.45) S.scale *= 0.92; else if (S.ms < 14 && S.scale < 1) S.scale = Math.min(1, S.scale * 1.03);
+    if (!still) { S.t += dt; if (!S.drag) { S.yaw += dt * 0.16 + S.vy; S.pitch += (0.18 + 0.12 * Math.sin(S.t * 0.22) - S.pitch) * 0.02 + S.vp; S.vy *= 0.94; S.vp *= 0.94; } }
+    S.energy += (S.target - S.energy) * 0.04;
+    draw();
+  };
+  const where = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, b.width / b.height]; };
+  const face = (e) => { const [x, y, asp] = where(e); return faceAt(x, y, asp, S.turn, S.centre, S.cut); };
+  const down = (e) => { S.drag = { x: e.clientX, y: e.clientY, moved: 0 }; };
+  const move = (e) => {
+    if (S.drag) { const dx = e.clientX - S.drag.x, dy = e.clientY - S.drag.y; S.drag.x = e.clientX; S.drag.y = e.clientY; S.drag.moved += Math.abs(dx) + Math.abs(dy); S.yaw += dx * 0.006; S.pitch = Math.max(-1.2, Math.min(1.2, S.pitch + dy * 0.006)); S.vy = dx * 0.0006; S.vp = 0; if (still) draw(); return; }
+    const f = face(e); if (f !== S.hot) { S.hot = f; canvas.style.cursor = f >= 0 ? 'pointer' : 'grab'; if (S.hover) S.hover(f, e); if (still) draw(); }
+  };
+  const up = (e) => { const d = S.drag; S.drag = null; if (d && d.moved < 6 && S.pick) { const f = face(e); if (f >= 0) S.pick(f, e); } };
+  const leave = () => { S.drag = null; if (S.hot !== -1) { S.hot = -1; if (S.hover) S.hover(-1, null); if (still) draw(); } };
+  canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointerleave', leave);
+  canvas.style.cursor = 'grab'; canvas.style.touchAction = 'pan-y';
+  let io = null;
+  if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver((es) => { for (const e of es) S.seen = e.isIntersecting; }); io.observe(canvas); }
+  const onSize = () => { if (still) draw(); };
+  if (typeof addEventListener === 'function') addEventListener('resize', onSize);
+  draw();
+  S.raf = requestAnimationFrame(frame);
+  return {
+    FACES,
+    setFaces(states) { for (let i = 0; i < FACES; i++) S.faces[i] = Number(states && states[i]) || 0; if (still) draw(); },
+    setEnergy(x) { S.target = Math.max(0, Math.min(1.4, Number(x) || 0)); },
+    setCentre(fn) { opt.centre = fn; if (still) draw(); },
+    onHover(fn) { S.hover = fn; }, onPick(fn) { S.pick = fn; },
+    redraw: draw,
+    destroy() { S.dead = true; cancelAnimationFrame(S.raf); if (io) io.disconnect(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointerleave', leave); if (typeof removeEventListener === 'function') removeEventListener('resize', onSize); },
+  };
+}
+return { FACES, STATE, NORMALS, rot, faceAt, mount };
+})();
+
+// vendor/house/house.js, inlined byte for byte (export removed)
+const HOUSE = (() => {
+// house.js — the kit's motion: what makes a house page feel alive without saying anything untrue.
+//   reveal(root)          sections rise into place as they are reached
+//   light(root)           a soft light follows the pointer across cards
+//   count(el, text)       a receipt's number runs up to its value when first seen; the value written is exactly `text`
+//   bindScroll(crystal)   the crystal's light answers the scroll: brightest at the top, quieter as the page is read
+// Each is safe to call with nothing to act on, and does nothing where motion is not wanted.
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function reveal(root) {
+  const els = root && root.querySelectorAll ? [...root.querySelectorAll('.reveal')] : [];
+  if (typeof IntersectionObserver !== 'function' || still()) return;                 // nothing is hidden, so nothing needs showing
+  if (root.documentElement && root.documentElement.classList) root.documentElement.classList.add('js');   // only now may .reveal start hidden
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { threshold: 0.14 });
+  for (const el of els) io.observe(el);
+}
+
+function light(root) {
+  if (!root || !root.addEventListener || still()) return;
+  root.addEventListener('pointermove', (e) => {
+    const card = e.target && e.target.closest ? e.target.closest('.act') : null;
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - b.left}px`); card.style.setProperty('--my', `${e.clientY - b.top}px`);
+  });
+}
+
+// count(el, text): text is the final, true text of the number (for example "31.6%"). Only its digits move, and only
+// on the way in: when it stops, the element holds exactly `text`.
+function count(el, text) {
+  const final = String(text), m = final.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);
+  if (!el || !m || still() || typeof requestAnimationFrame !== 'function' || typeof IntersectionObserver !== 'function') { if (el) el.textContent = final; return; }
+  const to = Number(m[2]), places = (m[2].split('.')[1] || '').length;
+  el.textContent = final;
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    const t0 = performance.now(), run = (now) => { const k = Math.min(1, (now - t0) / 900), ease = 1 - (1 - k) ** 3; el.textContent = k < 1 ? `${m[1]}${(to * ease).toFixed(places)}${m[3]}` : final; if (k < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  }, { threshold: 0.4 });
+  io.observe(el);
+}
+
+function bindScroll(crystal, base) {
+  if (!crystal || typeof addEventListener !== 'function') return;
+  const top = base ?? 1, set = () => crystal.setEnergy(top * Math.max(0.35, 1 - (globalThis.scrollY || 0) / ((globalThis.innerHeight || 800) * 1.2)));
+  addEventListener('scroll', set, { passive: true }); set();
+}
+return { reveal, light, count, bindScroll };
+})();
+
+// scorer.mjs, inlined byte for byte (export removed)
+const SCORER = (() => {
+// scorer.mjs — the per-build fitness kernel. Pure, zero-dependency, witness-gated.
+//
+// A build's score is NOT a vibe and NOT self-reported. It is a weighted sum of signals
+// that an outsider can check without trusting us: did GitHub's own runner go green, is the
+// live page reachable by anyone, does the page pass the seven house rules, and of the claims
+// the build wrote down FIRST, how many actually pass. Each signal is a boolean or a fraction
+// in [0,1]; the weights are fixed here and shown on the page, so the number can be re-derived.
+//
+// The one honesty rule the kernel enforces: a signal that was never measured scores 0 and is
+// recorded as `unknown`, never silently treated as a pass. A green you did not check is not a green.
+
+const WEIGHTS = Object.freeze({
+  ci: 0.30,        // GitHub Actions latest run on the default branch is green — the un-forgeable proof of the code
+  live: 0.20,      // the live page answers an anonymous HTTP 200 — the un-forgeable proof it is usable
+  house: 0.20,     // the live page passes the seven house-standard rules — the quality bar
+  claims: 0.25,    // fraction of pre-registered claims that pass (kept-fails count against, honestly)
+  witness: 0.05,   // the CI actually invokes the mutation gate — the build proves itself, not just runs
+});
+
+const KEYS = Object.keys(WEIGHTS);
+
+// clamp a value to [0,1]; anything non-finite is treated as unmeasured (null)
+function norm(v) {
+  if (v === true) return 1;
+  if (v === false) return 0;
+  if (typeof v === 'number' && Number.isFinite(v)) return v < 0 ? 0 : v > 1 ? 1 : v;
+  return null; // unknown
+}
+
+// score one build record. Returns { score, parts, unknown } — score in [0,1], parts per signal,
+// unknown = the signals that were never measured (each contributes 0 and is named, never hidden).
+function scoreBuild(rec) {
+  if (!rec || typeof rec !== 'object') throw new TypeError('scoreBuild needs a record object');
+  const signals = rec.signals && typeof rec.signals === 'object' ? rec.signals : {};
+  const parts = {};
+  const unknown = [];
+  let total = 0;
+  for (const k of KEYS) {
+    const v = norm(signals[k]);
+    if (v === null) {
+      unknown.push(k);
+      parts[k] = { value: null, weighted: 0, weight: WEIGHTS[k] };
+    } else {
+      const weighted = v * WEIGHTS[k];
+      parts[k] = { value: v, weighted, weight: WEIGHTS[k] };
+      total += weighted;
+    }
+  }
+  // round to 4dp so the page re-derives byte-identically
+  const score = Math.round(total * 1e4) / 1e4;
+  return { id: rec.id ?? null, date: rec.date ?? null, score, parts, unknown };
+}
+
+// score a list of builds, preserving input order (the collector sorts by date).
+function scoreAll(records) {
+  if (!Array.isArray(records)) throw new TypeError('scoreAll needs an array');
+  return records.map(scoreBuild);
+}
+return { WEIGHTS, scoreBuild, scoreAll };
+})();
+
+// curve.mjs, inlined byte for byte (export removed)
+const CURVE = (() => {
+// curve.mjs — the trend kernel. Pure, zero-dependency, witness-gated.
+//
+// Given a time-ordered list of scored builds, it answers the only question in the orders:
+// ARE THE BUILDS GETTING BETTER? It does so three ways and makes them agree or disagree out loud:
+//   · slope   — least-squares slope of score against build index (positive = climbing)
+//   · recent  — mean of the last N scores minus the mean of the N before them (momentum)
+//   · best    — is the most recent build at or above the running best, or has it regressed?
+// A verdict of CLIMBING is only returned when slope > 0 AND recent >= 0. Anything else is named
+// honestly: FLAT, REGRESSING, or TOO-FEW (fewer than 3 builds is not a trend, it is noise).
+
+function mean(xs) { return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0; }
+
+// least-squares slope of y against its own index 0..n-1
+function slope(ys) {
+  const n = ys.length;
+  if (n < 2) return 0;
+  const xs = ys.map((_, i) => i);
+  const mx = mean(xs), my = mean(ys);
+  let num = 0, den = 0;
+  for (let i = 0; i < n; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) ** 2; }
+  return den === 0 ? 0 : Math.round((num / den) * 1e5) / 1e5;
+}
+
+function trend(scored, { window = 3 } = {}) {
+  if (!Array.isArray(scored)) throw new TypeError('trend needs an array');
+  const ys = scored.map((s) => {
+    if (typeof s.score !== 'number' || !Number.isFinite(s.score)) throw new TypeError('each build needs a finite score');
+    return s.score;
+  });
+  const n = ys.length;
+  if (n < 3) {
+    return { verdict: 'TOO-FEW', n, slope: 0, recent: 0, best: ys.length ? Math.max(...ys) : 0, latest: ys.at(-1) ?? 0, regressed: false };
+  }
+  const s = slope(ys);
+  const w = Math.max(1, Math.min(window, Math.floor(n / 2)));
+  const last = ys.slice(-w);
+  const prev = ys.slice(-2 * w, -w);
+  const recent = Math.round((mean(last) - mean(prev)) * 1e4) / 1e4;
+  const best = Math.max(...ys);
+  const latest = ys.at(-1);
+  const regressed = latest < best;
+  let verdict;
+  if (s > 0 && recent >= 0) verdict = 'CLIMBING';
+  else if (s < 0 || recent < 0) verdict = 'REGRESSING';
+  else verdict = 'FLAT';
+  return { verdict, n, slope: s, recent, best: Math.round(best * 1e4) / 1e4, latest: Math.round(latest * 1e4) / 1e4, regressed };
+}
+return { trend };
+})();
+
+// app-house.js — the harness's own page. The scorer and trend kernels above are the gated code,
+// inlined byte for byte; here we feed them the real records that shipped with the page and draw the
+// curve. Nothing is re-fetched: the scores you see are computed in your browser from committed data.
+const $ = (id) => document.getElementById(id);
+const FACES = [{"id":"C1","name":"The scorer and trend kernels survive the mutation gate","pass":true},{"id":"C2","name":"Every signal is fetched live — none hand-entered","pass":true},{"id":"C3","name":"An unknown signal scores zero and is named, never a silent pass","pass":true},{"id":"C4","name":"Verdict is CLIMBING only when slope > 0 and recent momentum >= 0","pass":true},{"id":"C5","name":"The page passes the seven house-standard rules","pass":true},{"id":"C6","name":"The whole curve re-derives in the browser from records.json","pass":true},{"id":"C7","name":"Claims measured across the estate — not yet: 0 of 13 publish claims.json","pass":false}];     // this harness's own pre-registered claims: [{ id, name, pass }]
+const RECORDS = [{"id":"acg-geo-repo","date":"2026-07-04T07:04:33Z","signals":{"ci":true,"witness":true,"live":true,"house":false,"claims":null}},{"id":"witness","date":"2026-07-26T14:54:24Z","signals":{"ci":true,"witness":true,"live":true,"house":false,"claims":null}},{"id":"fallforgemint","date":"2026-09-17T16:09:37Z","signals":{"ci":true,"witness":true,"live":true,"house":false,"claims":null}},{"id":"airgap-prover","date":"2026-10-05T17:53:19Z","signals":{"ci":true,"witness":true,"live":true,"house":false,"claims":null}},{"id":"slm-suite","date":"2026-11-09T21:27:29Z","signals":{"ci":true,"witness":true,"live":true,"house":false,"claims":null}},{"id":"docdecdemo","date":"2026-11-14T19:18:04Z","signals":{"ci":true,"witness":true,"live":true,"house":false,"claims":null}},{"id":"estate-growth-engine","date":"2026-11-23T20:15:07Z","signals":{"ci":true,"witness":true,"live":true,"house":true,"claims":null}},{"id":"the-climb","date":"2026-11-24T00:43:37Z","signals":{"ci":true,"witness":true,"live":true,"house":true,"claims":null}},{"id":"the-crystal","date":"2026-11-24T11:18:19Z","signals":{"ci":true,"witness":true,"live":true,"house":true,"claims":null}},{"id":"the-verifier-set","date":"2026-11-24T21:13:44Z","signals":{"ci":true,"witness":true,"live":true,"house":true,"claims":null}},{"id":"the-seed","date":"2026-11-25T15:01:40Z","signals":{"ci":true,"witness":true,"live":true,"house":true,"claims":null}},{"id":"house-standard","date":"2026-11-25T19:42:09Z","signals":{"ci":true,"witness":true,"live":true,"house":true,"claims":null}},{"id":"the-distillation","date":"2026-11-25T22:11:09Z","signals":{"ci":true,"witness":true,"live":true,"house":true,"claims":null}}]; // the collected builds: [{ id, date, signals, note, live_url }]
+
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+// re-score and read the trend with the real, gated kernels
+function derive() {
+  const scored = SCORER.scoreAll(RECORDS);
+  const t = CURVE.trend(scored);
+  return { scored, t };
+}
+
+const PAD = { l: 40, r: 16, t: 18, b: 42 }, W = 640, H = 300;
+function draw(scored) {
+  const svg = $('chart');
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const n = scored.length;
+  const x = (i) => PAD.l + (n <= 1 ? 0 : (i * (W - PAD.l - PAD.r)) / (n - 1));
+  const y = (s) => PAD.t + (1 - s) * (H - PAD.t - PAD.b);
+
+  // y gridlines at 0, .25, .5, .75, 1
+  for (const g of [0, 0.25, 0.5, 0.75, 1]) {
+    svg.appendChild(el('line', { class: 'grid', x1: PAD.l, y1: y(g), x2: W - PAD.r, y2: y(g) }));
+    const lab = el('text', { class: 'lbl', x: PAD.l - 6, y: y(g) + 4, 'text-anchor': 'end' }); lab.textContent = g.toFixed(2); svg.appendChild(lab);
+  }
+  svg.appendChild(el('line', { class: 'axis', x1: PAD.l, y1: PAD.t, x2: PAD.l, y2: H - PAD.b }));
+  svg.appendChild(el('line', { class: 'axis', x1: PAD.l, y1: H - PAD.b, x2: W - PAD.r, y2: H - PAD.b }));
+
+  // the house-standard step: first build whose house signal is true
+  const stepI = scored.findIndex((s) => s.parts.house.value === 1);
+  if (stepI > 0) {
+    const sx = (x(stepI) + x(stepI - 1)) / 2;
+    svg.appendChild(el('line', { class: 'step', x1: sx, y1: PAD.t, x2: sx, y2: H - PAD.b }));
+    const lab = el('text', { class: 'lbl', x: sx + 4, y: PAD.t + 10 }); lab.textContent = 'house standard'; svg.appendChild(lab);
+  }
+
+  // the line
+  const d = scored.map((s, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(s.score).toFixed(1)}`).join(' ');
+  svg.appendChild(el('path', { class: 'line', d }));
+
+  // dots (gold ring if any signal is still unknown), each hoverable
+  scored.forEach((s, i) => {
+    const dot = el('circle', { class: 'dot' + (s.unknown.length ? ' unknown' : ''), cx: x(i), cy: y(s.score), r: 5, tabindex: '0', role: 'img', 'aria-label': `${s.id}: ${s.score}` });
+    const show = () => facet(s);
+    dot.addEventListener('mouseenter', show); dot.addEventListener('focus', show);
+    svg.appendChild(dot);
+  });
+
+  // x end labels (first + last build date)
+  if (n) {
+    const first = el('text', { class: 'lbl', x: PAD.l, y: H - PAD.b + 16 }); first.textContent = (scored[0].date || '').slice(0, 7); svg.appendChild(first);
+    const last = el('text', { class: 'lbl', x: W - PAD.r, y: H - PAD.b + 16, 'text-anchor': 'end' }); last.textContent = (scored[n - 1].date || '').slice(0, 7); svg.appendChild(last);
+  }
+}
+
+function facet(s) {
+  const sig = s.parts;
+  const mark = (k) => sig[k].value === 1 ? '✓' : sig[k].value === 0 ? '✕' : sig[k].value === null ? '?' : (sig[k].value).toFixed(2);
+  $('cfacet').innerHTML = `<b>${s.id}</b> · ${(s.date || '').slice(0, 10)} · score ${s.score} — ` +
+    ['ci', 'live', 'house', 'claims', 'witness'].map((k) => `${k} ${mark(k)}`).join(' · ');
+}
+
+function render() {
+  const { scored, t } = derive();
+  draw(scored);
+  const v = $('verdict');
+  v.className = 'verdict ' + t.verdict.toLowerCase().replace('-', '');
+  v.textContent = t.verdict === 'CLIMBING' ? '▲ CLIMBING' : t.verdict === 'REGRESSING' ? '▼ REGRESSING' : t.verdict === 'FLAT' ? '◆ FLAT' : '· too few';
+  $('out').innerHTML = `<span class="pass">✓ re-derived from the shipped records</span> · ${t.n} builds · slope ${t.slope >= 0 ? '+' : ''}${t.slope} · best ${t.best} · latest ${t.latest}${t.regressed ? ' <span class="fail">(below best)</span>' : ''}`;
+  return { scored, t };
+}
+
+const map = (p) => (p === true ? 1 : p === false ? 3 : 2);
+render();
+$('rederive').addEventListener('click', render);
+
+const npass = FACES.filter((f) => f.pass === true).length, nfail = FACES.filter((f) => f.pass === false).length;
+$('facet').innerHTML = `${npass} of this harness's own claims pass${nfail ? ` · ${nfail} failed and kept` : ''} · point at a face`;
+const S = { crystal: CRYSTAL.mount($('crystal'), { energy: 0.9 }) };
+if (S.crystal) {
+  S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => map(FACES[i % FACES.length].pass)));
+  S.crystal.onHover((i) => { const f = FACES[i % FACES.length]; if (f) $('facet').innerHTML = `<b>${f.id} ${f.name}</b> · ${f.pass === true ? 'pass' : f.pass === false ? 'FAIL, kept' : 'sealing now'}`; });
+  HOUSE.bindScroll(S.crystal, 0.9);
+}
+HOUSE.reveal(document);
+HOUSE.light(document);
+window.__buildcurve = { derive, render };
+
+</script>
+</body>
+</html>

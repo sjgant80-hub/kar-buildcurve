@@ -1,0 +1,30 @@
+name: proof-of-play
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+
+      - name: the kernels + the page against their boundaries
+        run: node --test
+
+      - name: the live page re-inlines the kernels and bakes the records byte-identically (no drift)
+        run: |
+          node build-house.mjs
+          git diff --exit-code -- index.html claims.json \
+            || { echo "::error::index.html/claims.json drifted — run build-house.mjs"; exit 1; }
+
+      - name: witness — the scorer and trend kernels must hold (try to break them, read the verdict)
+        run: |
+          git clone --depth 1 --branch v0.6 https://github.com/sjgant80-hub/witness.git /tmp/witness
+          set -e
+          for f in scorer curve; do
+            node /tmp/witness/witness.mjs mutate $f.mjs --timeout 90000 --cap 400 \
+              --baseline witness.$f.baseline.json \
+              --test node --test kernel.test.mjs | tee verdict-$f.txt
+            grep -q '"clean": true' verdict-$f.txt \
+              || { echo "::error::$f mutants survived — the gate is not clean"; exit 1; }
+          done

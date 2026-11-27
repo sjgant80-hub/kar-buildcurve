@@ -1,0 +1,7 @@
+[
+ {
+  "mutation": "< → <=",
+  "snippet": "if (n < 2) return 0;",
+  "reason": "unreachable guard. This is inside the slope() helper, which trend() calls only after its own `if (n < 3) return TOO-FEW` early-returns. So slope() never receives fewer than 3 points, and `n < 2` vs `n <= 2` can only differ at n === 2, which cannot occur. The mutant is equivalent on every reachable input. (slope is not exported, so there is no other caller.)"
+ }
+]
