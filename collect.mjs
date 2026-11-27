@@ -71,8 +71,9 @@ async function collectOne(b) {
     rec.signals.house = null;
   }
 
-  // claims: measured only where a repo publishes a machine-readable claims.json {passed,total}
-  const cj = ghJson(['api', `repos/${OWNER}/${repo}/contents/claims.json`, '--jq', '.content']);
+  // claims: measured only where a repo publishes a machine-readable claims.json {passed,total}.
+  // `--jq .content` emits a bare base64 string (not JSON) — read it raw, don't JSON.parse the wrapper.
+  const cj = (gh(['api', `repos/${OWNER}/${repo}/contents/claims.json`, '--jq', '.content']) || '').trim();
   if (cj) {
     try { const c = JSON.parse(Buffer.from(cj, 'base64').toString('utf8')); if (c.total > 0) rec.signals.claims = c.passed / c.total; }
     catch { /* leave unknown */ }

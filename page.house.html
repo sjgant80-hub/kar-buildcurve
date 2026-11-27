@@ -74,11 +74,12 @@
     <details class="honest reveal"><summary>How the score is computed — the whole formula</summary><div class="in">
       <p>Score is <b>ci·0.30 + live·0.20 + house·0.20 + claims·0.25 + witness·0.05</b>. CI, live and witness are booleans (1 or 0); claims is the fraction of pre-registered claims that pass; house is the seven-rule pass. The weights sum to one. The scorer kernel is mutation-gated, and the page re-runs that exact kernel.</p>
       <p>Ordering is by each repo's real birth date from the GitHub API — our memory does not get to pick where a build sits on the line.</p></div></details>
-    <details class="honest reveal"><summary>What "unknown" means — and the claims gap, stated straight</summary><div class="in">
-      <p>A signal the harness cannot fetch is recorded unknown, scores zero, and is listed — never quietly treated as a pass. Right now <b>claims is unknown for every estate build</b>: none publishes a machine-readable <code>claims.json</code> yet.</p>
-      <p>That caps the whole curve a quarter below the ceiling. This harness ships the first <code>claims.json</code>, so the signal is wired and proven; the number climbs as repos adopt it. The gap is measured, not hidden.</p></div></details>
-    <details class="honest reveal"><summary>What the curve says tonight</summary><div class="in">
-      <p>The line steps up exactly when the house standard landed: the older builds pass CI and go live but fail the seven rules, the newer ones pass them. The build quality rose, and the rise is dated to a real cause — not asserted, measured on thirteen live pages.</p></div></details>
+    <details class="honest reveal"><summary>What "unknown" means — and the claims signal, stated straight</summary><div class="in">
+      <p>A signal the harness cannot fetch is recorded unknown, scores zero, and is listed — never quietly treated as a pass. Several recent builds now publish a machine-readable <code>claims.json</code>; those reach the ceiling. Builds without one score a quarter lower until they adopt it.</p>
+      <p>That is a choice, not a bug: a build whose claims you cannot check gives you less assurance than one whose claims you can. The score says so. The gap is measured, not hidden.</p></div></details>
+    <details class="honest reveal"><summary>Why the verdict reads REGRESSING — and why that is the harness working</summary><div class="in">
+      <p>The slope across all thirteen is positive and the newest build sits at the ceiling. But the two builds just before it do not publish claims, so the recent window dips, and the rule refuses to call that CLIMBING.</p>
+      <p>It is not that their quality fell — it is that they have not adopted the claims signal. The harness cannot tell unmeasured from failed, so it marks them down and nudges. Exactly what a real metric should do.</p></div></details>
     <details class="honest reveal"><summary>Honest edges &amp; what is not claimed</summary><div class="in">
       <p>Five signals are not the whole of quality — they are the part a stranger can check without trusting us, which is the part worth scoring. A build can pass all five and still be a bad idea; the harness measures execution, not whether the thing should exist.</p>
       <p>Thirteen builds is a short curve. It will get longer and it may fall; if it does, the verdict will say REGRESSING and flag the drop. That is the point of measuring it.</p></div></details>

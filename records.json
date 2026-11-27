@@ -93,7 +93,7 @@
       "witness": true,
       "live": true,
       "house": true,
-      "claims": null
+      "claims": 0.8333333333333334
     },
     "note": "the honest RSI factory (repo private, page public)"
   },
@@ -107,7 +107,7 @@
       "witness": true,
       "live": true,
       "house": true,
-      "claims": null
+      "claims": 0.875
     },
     "note": "one try 36.5% then climb 70.8%"
   },
@@ -121,7 +121,7 @@
       "witness": true,
       "live": true,
       "house": true,
-      "claims": null
+      "claims": 1
     },
     "note": "sealed 85.7% vs 31.0%"
   },
@@ -135,7 +135,7 @@
       "witness": true,
       "live": true,
       "house": true,
-      "claims": null
+      "claims": 1
     },
     "note": "139/144 sealed vs 34/144"
   },
@@ -177,7 +177,7 @@
       "witness": true,
       "live": true,
       "house": true,
-      "claims": null
+      "claims": 1
     },
     "note": "24.7% to 48.9% cold, waits on Simon's grant"
   }
