@@ -17,7 +17,7 @@ orders them by each repo's real birth date, and graphs whether the quality is cl
 | `ci` | 0.30 | GitHub's own runner went green on the default branch | Actions API |
 | `live` | 0.20 | the live page answered an anonymous HTTP 200 | a plain GET |
 | `house` | 0.20 | the page passes the seven house-standard rules | `vendor/house/standard.mjs` run on the fetched HTML |
-| `claims` | 0.25 | fraction of pre-registered claims that pass | the repo's `claims.json`, if it publishes one |
+| `claims` | 0.25 | fraction of pre-registered claims that pass | read live from the repo's own baked page (house-standard's tested claim reader) |
 | `witness` | 0.05 | the CI invokes the mutation gate | the committed workflow file |
 
 ## What it says today
@@ -27,10 +27,11 @@ the older builds pass CI and go live but fail the seven rules; the newer ones pa
 **CLIMBING** (positive slope, no regression). The build quality rose, and the rise is dated to a
 real cause, not asserted.
 
-One honest gap, shown on the page in red: **claims is unknown for every estate build** — none
-publishes a machine-readable `claims.json` yet, which caps the whole curve a quarter below the
-ceiling. This repo ships the first one (`claims.json`), so the signal is wired and proven; the
-number climbs as repos adopt it.
+Claims are read **live from each build's own baked page** (house-standard's tested claim reader),
+so the number is always current — when the-distillation reseals between rounds, the next collect
+re-reads its new verdicts; nothing is a hand-typed copy that silently goes stale. One build in the
+recent window (the-seed) carries no pre-registered claims, which is why the recent window dips and
+the verdict honestly reads **REGRESSING** — the harness flagging a missing signal, not a quality fall.
 
 ## The kernels (pure, zero-dependency, mutation-gated)
 

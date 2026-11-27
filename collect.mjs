@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import https from 'node:https';
 import STANDARD from './vendor/house/standard.mjs';
+import RECEIPTS from './vendor/house/receipts.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OWNER = 'sjgant80-hub';
@@ -71,14 +72,16 @@ async function collectOne(b) {
     rec.signals.house = null;
   }
 
-  // claims: measured only where a repo publishes a machine-readable claims.json {passed,total}.
-  // `--jq .content` emits a bare base64 string (not JSON) — read it raw, don't JSON.parse the wrapper.
-  const cj = (gh(['api', `repos/${OWNER}/${repo}/contents/claims.json`, '--jq', '.content']) || '').trim();
-  if (cj) {
-    try { const c = JSON.parse(Buffer.from(cj, 'base64').toString('utf8')); if (c.total > 0) rec.signals.claims = c.passed / c.total; }
-    catch { /* leave unknown */ }
+  // claims: read LIVE from the repo's OWN baked page using house-standard's tested claim reader
+  // (RECEIPTS.claims parses the actual claim rows — table or .srow — so quoted examples are ignored).
+  // This is always current: a repo that reseals (e.g. the-distillation between rounds) changes its page,
+  // and the next collect re-reads the new verdicts. No hand-typed claims.json that silently goes stale.
+  if (page.status === 200 && page.body) {
+    const c = RECEIPTS.claims(page.body);
+    rec.signals.claims = c.length > 0 ? c.filter((x) => x.pass === true).length / c.length : null;
+  } else {
+    rec.signals.claims = null;
   }
-  if (rec.signals.claims === undefined) rec.signals.claims = null;
 
   return rec;
 }
